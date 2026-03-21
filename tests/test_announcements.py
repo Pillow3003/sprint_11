@@ -37,8 +37,7 @@ class TestAnnouncement:
                                   data=pancakes_data_edit,
                                   headers=headers)
         
-        assert response.status_code == 200
-        assert response.json().get("name") == pancakes_data_edit["name"] 
+        assert response.status_code == 200 and response.json().get("name") == pancakes_data_edit["name"] 
         assert response.json().get("id") == get_id_create_announcement
 
     @allure.title("Удаление объявления")
@@ -75,3 +74,4 @@ class TestAnnouncement:
                 timeout=30
             )
         assert resp_forbidden.status_code == 401
+        assert token2
