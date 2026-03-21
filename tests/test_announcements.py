@@ -26,7 +26,8 @@ class TestAnnouncement:
             ann_response = requests.post(site.create_listing, data=pancakes_data, headers=headers, files=files)
 
         body = ann_response.json()
-        assert ann_response.status_code == 201 and body.get("name") == pancakes_data["name"]
+        assert ann_response.status_code == 201 
+        assert body.get("name") == pancakes_data["name"]
 
     @allure.title("Редактирование объявления")
     def test_edit_announcement(self, get_id_create_announcement, signup_signin_user):
@@ -36,7 +37,9 @@ class TestAnnouncement:
                                   data=pancakes_data_edit,
                                   headers=headers)
         
-        assert response.status_code == 200 and response.json().get("name") == pancakes_data_edit["name"] and response.json().get("id") == get_id_create_announcement
+        assert response.status_code == 200
+        assert response.json().get("name") == pancakes_data_edit["name"] 
+        assert response.json().get("id") == get_id_create_announcement
 
     @allure.title("Удаление объявления")
     def test_delete_announcement(self, get_id_create_announcement, signup_signin_user):
@@ -44,7 +47,8 @@ class TestAnnouncement:
 
         response = requests.delete(site.delete_listing(get_id_create_announcement), headers=headers)
 
-        assert response.status_code == 200 and response.json().get("message") == 'Объявление удалено успешно'
+        assert response.status_code == 200 
+        assert response.json().get("message") == 'Объявление удалено успешно'
 
     @allure.title("Редактирование чужого объявления запрещено")
     def test_edit_foreign_announcement(self, get_id_create_announcement, signup_signin_user):
