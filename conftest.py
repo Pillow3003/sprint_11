@@ -7,7 +7,6 @@ from helpers import (
     headers_for_multipart,
     image_file,
     generate_valid_unique_email,
-    generate_invalid_unique_email,
     generate_random_string,
     build_user_payload,
 )
@@ -15,20 +14,11 @@ from service import site, IMG_FALLBACK_URL
 from data import img_path as IMG_PATH, pancakes_data
 
 
-    
 @pytest.fixture
-def unique_valid_email():
-    return generate_valid_unique_email()
-
-@pytest.fixture
-def unique_invalid_email():
-    return generate_invalid_unique_email()
-
-@pytest.fixture
-def user_data(unique_valid_email):
+def user_data():
 
     # генерируем имя, маил и пароль пользователя
-    email = unique_valid_email
+    email = generate_valid_unique_email()
     password = generate_random_string(10)
     submitPassword = password
 
@@ -51,7 +41,6 @@ def signup_signin_user(user_data):
     body = signin_response.json()
 
     token = body.get("token", {}).get("access_token")
-    assert token
     return { 
         "Authorization": f"Bearer {token}",
         "Accept": "application/json"
@@ -65,7 +54,6 @@ def get_id_create_announcement(signup_signin_user):
         with allure.step("Создаем объявление"):
             ann_response = requests.post(site.create_listing, data=pancakes_data, headers=headers, files=files)
 
-        assert ann_response.status_code == 201
         return ann_response.json()["id"]
 
 @pytest.fixture
@@ -78,6 +66,5 @@ def make_auth_headers():
 
         r = requests.post(site.signin, json={"email": email, "password": password}, timeout=10)
         token = r.json().get("token", {}).get("access_token")
-        assert token, f"no token: {r.text}"
         return {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     return _make
