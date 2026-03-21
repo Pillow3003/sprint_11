@@ -15,6 +15,10 @@ class TestRegisterUser:
             response = requests.post(site.signup, data=user_data)
 
         assert response.status_code == 201
+        resp_json = response.json()
+        assert resp_json["user"]["email"] == user_data["email"], "Email в ответе не совпадает"
+        assert "access_token" in resp_json and "access_token" in resp_json["access_token"], "Токен отсутствует"
+
 
     @allure.title("Создание существующего пользователя")
     def test_signup_user_already_exist(self, user_data):
@@ -48,3 +52,19 @@ class TestLoginUser:
         token = body.get("token", {}).get("access_token")
 
         assert response.status_code == 201 
+        # Проверяем, что есть ключ "user" с нужными полями
+        assert "user" in body, "В ответе нет ключа 'user'"
+        user = body["user"]
+
+        for field in ("id", "name", "email", "avatar", "admin"):
+            assert field in user, f"В 'user' нет ключа '{field}'"
+
+        # Проверяем соответствие email
+        assert user["email"] == user_data["email"], "Email в ответе не совпадает с отправленным"
+
+        # Проверяем токен
+        assert "token" in body, "В ответе отсутствует ключ 'token'"
+        token = body["token"]
+
+        assert "access_token" in token, "В 'token' отсутствует 'access_token'"
+        assert token["access_token"], "Токен пустой"
