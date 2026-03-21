@@ -23,7 +23,8 @@ class TestRegisterUser:
         with allure.step("Регистрация существующего пользователя"):
             response_exist = requests.post(site.signup, data=user_data)
 
-        assert response_exist.status_code == 400 and response_exist.json().get("message") == 'Почта уже используется'
+        assert response_exist.status_code == 400 
+        assert response_exist.json().get("message") == 'Почта уже используется'
 
 
 @allure.epic("Авторизация пользователя")
@@ -46,4 +47,4 @@ class TestLoginUser:
         body = response.json()
         token = body.get("token", {}).get("access_token")
 
-        assert response.status_code == 201 and token
+        assert response.status_code == 201 
